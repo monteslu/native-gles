@@ -24,6 +24,7 @@ try {
 const { platform, arch } = process
 const targetArch = process.env.CROSS_COMPILE_ARCH || arch
 const assetName = `gles.node-v${version}-${platform}-${targetArch}.tar.gz`
+const angleAssetName = `angle-v${version}-${platform}-${targetArch}.tar.gz`
 
 const angle = pkg.config.angle
 
@@ -37,5 +38,6 @@ module.exports = {
 	arch,
 	targetArch,
 	assetName,
+	angleAssetName,
 	angle,
 }
