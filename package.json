@@ -1,5 +1,5 @@
 {
-  "version": "0.7.2",
+  "version": "0.7.3",
   "name": "native-gles",
   "description": "OpenGL ES 3.0 bindings for Node.js via EGL — native on Linux/ARM, ANGLE on macOS/Windows",
   "keywords": [
@@ -32,7 +32,7 @@
     "clean": "cd scripts && node clean.mjs"
   },
   "dependencies": {
-    "tar": "^7.4.3"
+    "tar": "^8.1.6"
   },
   "devDependencies": {
     "node-addon-api": "^8.5.0",

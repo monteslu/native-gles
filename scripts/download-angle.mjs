@@ -1,6 +1,5 @@
 import Fs from 'node:fs'
 import Path from 'node:path'
-import { once } from 'node:events'
 import { execSync } from 'node:child_process'
 import C from './util/common.js'
 import { fetch } from './util/fetch.js'
@@ -31,9 +30,7 @@ if (platform === 'darwin') {
 	// Extract to temp dir (archive has files at root, not in lib/ subdir)
 	const tmpDir = Path.join(angleDir, '_tmp')
 	await Fs.promises.mkdir(tmpDir, { recursive: true })
-	const tar = Tar.extract({ gzip: true, C: tmpDir })
-	response.stream().pipe(tar)
-	await once(tar, 'finish')
+	await Tar.extract({ input: response.stream(), cwd: tmpDir })
 
 	// Move dylibs to lib/
 	for (const f of await Fs.promises.readdir(tmpDir)) {
