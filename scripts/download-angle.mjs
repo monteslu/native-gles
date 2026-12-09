@@ -1,6 +1,6 @@
 import Fs from 'node:fs'
 import Path from 'node:path'
-import { execSync } from 'node:child_process'
+import { execSync, execFileSync } from 'node:child_process'
 import C from './util/common.js'
 import { fetch } from './util/fetch.js'
 import * as Tar from 'tar'
@@ -71,20 +71,23 @@ if (platform === 'darwin') {
 	console.log('fetch', url)
 	const response = await fetch(url)
 
-	// Save zip to temp file, extract with PowerShell
+	// Save zip to temp file, extract with Windows' own bsdtar (System32\\tar.exe reads zip;
+	// PowerShell's Expand-Archive broke on the 2026-12 runner images, and a Git tar on PATH cannot read zip)
 	const tmpZip = Path.join(angleDir, '_angle.zip')
 	const tmpDir = Path.join(angleDir, '_tmp')
 	const buffer = await response.buffer()
 	await Fs.promises.writeFile(tmpZip, buffer)
+	await Fs.promises.mkdir(tmpDir, { recursive: true })
 
-	execSync(`powershell -Command "Expand-Archive -Path '${tmpZip}' -DestinationPath '${tmpDir}'"`, {
-		stdio: 'inherit',
-	})
+	const bsdtar = Path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe')
+	execFileSync(bsdtar, ['-xf', tmpZip, '-C', tmpDir], { stdio: 'inherit' })
 	await Fs.promises.rm(tmpZip)
 
 	// Find extracted subdir (e.g. angle-x64/)
 	const entries = await Fs.promises.readdir(tmpDir)
-	const subDir = Path.join(tmpDir, entries.find(e => e.startsWith('angle-')) || entries[0])
+	const found = entries.find(e => e.startsWith('angle-')) || entries[0]
+	if (!found) throw new Error(`ANGLE zip ${assetName} extracted nothing into ${tmpDir}`)
+	const subDir = Path.join(tmpDir, found)
 
 	// Copy DLLs from bin/ to lib/
 	const binDir = Path.join(subDir, 'bin')
